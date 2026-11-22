@@ -1,4 +1,4 @@
-console.log("script.js PRO - Version complete avec livraison, suivi, notifications - FIX COMMANDES");
+console.log("script.js PRO - Version complete avec livraison, suivi, notifications - FIX COMMANDES + LANGUE + ACCUEIL");
 let LIEN_PAYPAL="https://paypal.me/boutiqueart", LIEN_STRIPE="https://buy.stripe.com/test_123456", LIEN_BANCONTACT="https://buy.stripe.com/test_123456", IBAN_BE="BE00 0000 0000 0000", NUM_MOMO="697919116", NUM_ORANGE="697919116", EMAIL_COMMANDE="boutiqueart@gmail.com";
 let RESEAUX={}; let GERANTS=[];
 let PRIX_LIV = { bruxellesRetrait:0, bruxelles:5, belgique:8, france:12, franceExpress:18, paysbas:12, luxembourg:10, europeStd:15, europeExp:20, yaoundeRetrait:0, yaounde:3, cameroun:7 };
@@ -6,9 +6,38 @@ const firebaseConfig={apiKey:"AIzaSyAbZDuxOEFvYuY5_bPG3CMRm2TWlgsreLY",authDomai
 if(!firebase.apps.length){firebase.initializeApp(firebaseConfig);}
 const db=firebase.firestore();
 let allProduits=[],panier=[],currentCat="all",searchText="",fraisLivraison=0,produitModalIndex=0,modalQte=1;
+let LANGUE = localStorage.getItem('boutique_langue') || 'fr';
+const TEXTES = {
+fr:{ top:"🚚 Livraison Europe & Cameroun | 💳 PayPal • Stripe • Bancontact • MoMo", search:"🔍 Rechercher un objet d'art...", panier:"🛒 Ton Panier", etape1:"1. Pays", etape2:"2. Livraison", etape3:"3. Paiement", etape4:"4. Infos", etapePays:"📍 ÉTAPE 1 - Ton pays", etapeLiv:"🚚 ÉTAPE 2 - Livraison", etapePay:"💳 ÉTAPE 3 - Paiement - Suis les étapes", etapeInfos:"👤 ÉTAPE 4 - Tes infos", fermer:"Fermer", suiviTitre:"🔍 Suivre ma commande", suiviDesc:"Mets ton numéro WhatsApp utilisé pour commander, et vois où en est ta commande.", btnSuivi:"🔍 Voir où en est ma commande", totalModal:"Total :", btnAjouter:"🛒 Ajouter au panier", btnPayer:"💳 Payer / Commander cet objet", btnCmd1:"✅ Commander via WhatsApp - 657 48 09 67", btnCmd2:"✅ Commander via WhatsApp - 697 91 91 16", btnEmail:"📧 Commander par Email", footerContact:"📞 Nous contacter", footerLiv:"🚚 Livraison", footerPay:"💳 Paiement", footerSuivez:"📱 Suivez-nous sur TikTok, Instagram, Facebook...", footerSuivezDesc:"Suivez-nous pour voir les nouveaux objets, les vidéos de l'atelier à Yaoundé et les livraisons à Bruxelles.", empty:"Aucun objet trouvé", homeBadge:"🟢 EN LIGNE - BRUXELLES", homeHoraires:"🕐 Lun - Sam : 9h - 20h • Répond en 5 min sur WhatsApp", homeBtn:"💬 Parler au Gérant Bruxelles" },
+en:{ top:"🚚 Delivery Europe & Cameroon | 💳 PayPal • Stripe • Bancontact • MoMo", search:"🔍 Search for an art object...", panier:"🛒 Your Cart", etape1:"1. Country", etape2:"2. Delivery", etape3:"3. Payment", etape4:"4. Info", etapePays:"📍 STEP 1 - Your country", etapeLiv:"🚚 STEP 2 - Delivery", etapePay:"💳 STEP 3 - Payment - Follow the steps", etapeInfos:"👤 STEP 4 - Your info", fermer:"Close", suiviTitre:"🔍 Track my order", suiviDesc:"Enter the WhatsApp number you used to order, and see where your order is.", btnSuivi:"🔍 See where my order is", totalModal:"Total:", btnAjouter:"🛒 Add to cart", btnPayer:"💳 Pay / Order this item", btnCmd1:"✅ Order via WhatsApp - 657 48 09 67", btnCmd2:"✅ Order via WhatsApp - 697 91 91 16", btnEmail:"📧 Order by Email", footerContact:"📞 Contact us", footerLiv:"🚚 Delivery", footerPay:"💳 Payment", footerSuivez:"📱 Follow us on TikTok, Instagram, Facebook...", footerSuivezDesc:"Follow us to see new objects, workshop videos in Yaoundé and deliveries in Brussels.", empty:"No object found", homeBadge:"🟢 ONLINE - BRUSSELS", homeHoraires:"🕐 Mon - Sat: 9am - 8pm • Replies in 5 min on WhatsApp", homeBtn:"💬 Talk to Brussels Manager" }
+};
+function appliquerLangue(){
+  let t = TEXTES[LANGUE] || TEXTES.fr;
+  const set = (id,txt)=>{ let el=document.getElementById(id); if(el) el.textContent=txt; };
+  set('txtTopBar',t.top); set('txtPanier',t.panier); set('txtEtape1',t.etape1); set('txtEtape2',t.etape2); set('txtEtape3',t.etape3); set('txtEtape4',t.etape4); set('txtEtapePays',t.etapePays); set('txtEtapeLiv',t.etapeLiv); set('txtEtapePay',t.etapePay); set('txtEtapeInfos',t.etapeInfos); set('btnFermer',t.fermer); set('txtSuiviTitre',t.suiviTitre); set('txtSuiviDesc',t.suiviDesc); set('btnSuivi',t.btnSuivi); set('txtTotalModal',t.totalModal); set('btnAjouterModal',t.btnAjouter); set('btnPayerModal',t.btnPayer); set('btnCmd1',t.btnCmd1); set('btnCmd2',t.btnCmd2); set('btnCmdEmail',t.btnEmail); set('footerContact',t.footerContact); set('footerLiv',t.footerLiv); set('footerPay',t.footerPay); set('footerSuivez',t.footerSuivez); set('footerSuivezDesc',t.footerSuivezDesc); set('empty',t.empty); set('homeBadge',t.homeBadge); set('homeHoraires',t.homeHoraires); set('homeBtnGerant',t.homeBtn);
+  let s=document.getElementById('searchInput'); if(s) s.placeholder=t.search;
+  let ls=document.getElementById('langSelect'); if(ls) ls.value=LANGUE;
+}
+function changerLangue(l){ LANGUE=l; localStorage.setItem('boutique_langue',l); appliquerLangue(); }
+async function chargerAccueil(){
+  try{
+    const doc=await db.collection("config").doc("boutique").get();
+    if(doc.exists){
+      const c=doc.data();
+      if(c.heroTitre && document.getElementById('homeTitre')) document.getElementById('homeTitre').textContent=c.heroTitre;
+      if(c.heroSousTitre && document.getElementById('homeSousTitre')) document.getElementById('homeSousTitre').textContent=c.heroSousTitre;
+      if(c.heroZones && document.getElementById('homeZones')) document.getElementById('homeZones').textContent=c.heroZones;
+      if(c.badge && document.getElementById('homeBadge')) document.getElementById('homeBadge').textContent=c.badge;
+      if(c.horaires && document.getElementById('homeHoraires')) document.getElementById('homeHoraires').textContent=c.horaires;
+      if(c.footerDesc && document.getElementById('footerDesc')) document.getElementById('footerDesc').textContent=c.footerDesc;
+      if(!localStorage.getItem('boutique_langue') && c.langue){ LANGUE=c.langue; localStorage.setItem('boutique_langue',c.langue); }
+    }
+  }catch(e){}
+  appliquerLangue();
+}
 function showToast(msg){ let t=document.getElementById('toast'); if(!t) return; t.textContent=msg; t.className="toast show"; setTimeout(()=>{ t.className="toast"; },3000); }
 function updateCartCount(){ let c=document.getElementById('cartCount'); if(c) c.textContent=panier.length; let cf=document.getElementById('cartCountFloat'); if(cf) cf.textContent=panier.length; }
-if(document.getElementById('produits')){loadProduits();chargerConfigBoutique();chargerReseauxBoutique();chargerGerantsBoutique();chargerCategoriesBoutique();chargerPrixLivraison();}
+if(document.getElementById('produits')){loadProduits();chargerConfigBoutique();chargerReseauxBoutique();chargerGerantsBoutique();chargerCategoriesBoutique();chargerPrixLivraison();chargerAccueil();}
 if(document.getElementById('zone')){changerZone();}
 async function chargerPrixLivraison(){ try{ const doc=await db.collection("config").doc("livraison").get(); if(doc.exists){ PRIX_LIV={...PRIX_LIV, ...doc.data()}; } }catch(e){} changerZone(); }
 async function chargerConfigBoutique(){try{const doc=await db.collection("config").doc("paiement").get();if(doc.exists){const c=doc.data();if(c.paypal)LIEN_PAYPAL=c.paypal;if(c.stripe)LIEN_STRIPE=c.stripe;if(c.bancontact)LIEN_BANCONTACT=c.bancontact;if(c.iban)IBAN_BE=c.iban;if(c.momo)NUM_MOMO=c.momo;if(c.orange)NUM_ORANGE=c.orange;if(c.email)EMAIL_COMMANDE=c.email;}}catch(e){} afficherPaiement();}
