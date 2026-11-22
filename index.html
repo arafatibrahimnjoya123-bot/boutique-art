@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boutique Art - Art Africain Authentique</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header-pro">
+<div class="header-top"><span>🚚 Livraison Europe & Cameroun | 💳 PayPal • Stripe • Bancontact • MoMo</span></div>
+<div class="header-main">
+<div class="logo-pro">🎨 <span>BOUTIQUE</span> ART</div>
+<div><button id="cartBtn" class="cart-pro">🛒 <span id="cartCount">0</span></button></div>
+</div>
+</header>
+<div class="hero-simple">
+<h1>Objets d'Art Africain Authentique</h1>
+<p>Masques, Sculptures, Tableaux & Bijoux - Fait à la main au Cameroun</p>
+<p>🇧🇪 Bruxelles • 🇨🇲 Yaoundé</p>
+</div>
+<div class="position-gerant">
+<div class="pos-left">
+<div class="pos-badge">🟢 EN LIGNE - BRUXELLES</div>
+<h3 id="posGerantNom">🇧🇪 Gérant Bruxelles - Bruxelles, Belgique</h3>
+<p id="posGerantLieu">📍 En ce moment : <b>Bruxelles - Anderlecht</b></p>
+<p id="posGerantItineraire">🗺️ Itinéraire : Anderlecht → Bruxelles Centre → Livraison</p>
+<p style="font-size:12px;color:#666">🕐 Lun - Sam : 9h - 20h • Répond en 5 min sur WhatsApp</p>
+<a href="https://wa.me/237657480967" target="_blank" class="btn-pos-whatsapp">💬 Parler au Gérant Bruxelles</a>
+</div>
+</div>
+<div class="search"><input type="text" id="searchInput" placeholder="🔍 Rechercher un objet d'art..."></div>
+<div class="cats" id="catsContainer"><button class="active" data-cat="all">Tout</button></div>
+<div id="produits" class="grid"></div>
+<p id="empty">Aucun objet trouvé</p>
+<div id="modalProduit" class="modal">
+<div class="modal-content adorable">
+<span onclick="fermerModal()" class="close-modal">✕</span>
+<img id="modalImg">
+<div class="modal-body">
+<div class="modal-tags"><span id="modalCat" class="badge-cat"></span><span id="modalStock" class="badge-stock"></span><span id="modalVues" class="badge-vues">👁️ 0 vues</span></div>
+<h2 id="modalNom"></h2><p id="modalDesc"></p>
+<div class="modal-price-row"><div class="price" id="modalPrix"></div><div class="modal-qte"><button onclick="changerQte(-1)">-</button><span id="modalQte">1</span><button onclick="changerQte(1)">+</button></div></div>
+<p style="text-align:center;color:#888;font-size:13px">Total : <b id="modalTotal" style="color:#1a7a3a;font-size:18px"></b></p>
+<button onclick="ajouterDepuisModal()" class="btn-adorable btn-vert">🛒 Ajouter au panier</button>
+<button onclick="acheterDirect()" class="btn-adorable btn-orange">💳 Payer / Commander cet objet</button>
+</div>
+</div>
+</div>
+<div id="panier">
+<div class="etapes-bar"><span class="etape-active">1. Pays</span><span>→</span><span>2. Livraison</span><span>→</span><span>3. Paiement</span><span>→</span><span>4. Infos</span></div>
+<h3>🛒 Ton Panier</h3><div id="panierList"></div>
+<div class="etape-box"><div class="etape-title">📍 ÉTAPE 1 - Ton pays</div><select id="zone" onchange="changerZone()" class="select-cat"><option value="europe-belgique">🇧🇪 Belgique - Gérant Bruxelles</option><option value="europe-france">🇫🇷 France - Gérant Bruxelles</option><option value="europe-paysbas">🇳🇱 Pays-Bas - Gérant Bruxelles</option><option value="europe-luxembourg">🇱🇺 Luxembourg - Gérant Bruxelles</option><option value="europe-allemagne">🇩🇪 Allemagne - Gérant Bruxelles</option><option value="europe-suisse">🇨🇭 Suisse - Gérant Bruxelles</option><option value="europe-italie">🇮🇹 Italie - Gérant Bruxelles</option><option value="europe-espagne">🇪🇸 Espagne - Gérant Bruxelles</option><option value="europe-portugal">🇵🇹 Portugal - Gérant Bruxelles</option><option value="europe-royaumeuni">🇬🇧 Royaume-Uni - Gérant Bruxelles</option><option value="europe-autriche">🇦🇹 Autriche - Gérant Bruxelles</option><option value="europe-autre">🇪🇺 Autre pays Europe - Gérant Bruxelles</option><option value="cameroun">🇨🇲 Cameroun - Gérant Yaoundé</option></select></div>
+<div class="etape-box"><div class="etape-title">🚚 ÉTAPE 2 - Livraison</div><select id="livraison" onchange="calculerTotal(); afficherPaiement()" class="select-cat"></select></div>
+<div class="etape-box"><div class="etape-title">💳 ÉTAPE 3 - Paiement - Suis les étapes</div><select id="paiement" onchange="afficherPaiement()" class="select-cat"></select><div id="zonePaiementDirect" style="display:none;background:#fff8f0;padding:12px;border-radius:12px;margin-top:10px;text-align:left"></div></div>
+<div class="etape-box"><div class="etape-title">👤 ÉTAPE 4 - Tes infos</div><input id="nomClient" placeholder="Ton nom"><input id="telClient" placeholder="Ton WhatsApp / Téléphone"><input id="adresseClient" placeholder="Ton adresse de livraison"></div>
+<h3 id="total"></h3>
+<button onclick="commander('237657480967')" class="btn-whatsapp">✅ Commander via WhatsApp - 657 48 09 67</button>
+<button onclick="commander('237697919116')" style="width:100%;background:#075E54;color:white;border:none;padding:13px;border-radius:12px;font-weight:bold;margin-bottom:8px">✅ Commander via WhatsApp - 697 91 91 16</button>
+<button onclick="commanderParEmail()" style="width:100%;background:#007bff;color:white;border:none;padding:13px;border-radius:12px;font-weight:bold;margin-bottom:8px">📧 Commander par Email</button>
+<button onclick="fermerPanier()" class="btn-fermer">Fermer</button>
+</div>
+<div class="suivi-box" style="background:white;margin:12px;border-radius:20px;padding:16px;box-shadow:0 4px 15px rgba(0,0,0,0.08);border:2px solid #1a7a3a">
+<h3 style="margin:0 0 8px;color:#1a3a2a">🔍 Suivre ma commande</h3>
+<p style="font-size:13px;color:#666;margin:0 0 10px">Mets ton numéro WhatsApp utilisé pour commander, et vois où en est ta commande.</p>
+<input id="suiviTel" placeholder="Ton WhatsApp - Ex: 237657480967" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:12px">
+<input id="suiviNum" placeholder="Numéro de commande - Ex: CMD-48291 (optionnel)" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-top:8px">
+<button onclick="suivreCommande()" style="width:100%;background:#1a7a3a;color:white;border:none;padding:13px;border-radius:12px;font-weight:bold;margin-top:8px;cursor:pointer">🔍 Voir où en est ma commande</button>
+<div id="resultatSuivi"></div>
+</div>
+<div id="toast"></div>
+<div class="float-btns">
+<a href="https://wa.me/237657480967" target="_blank" class="float-whatsapp">💬</a>
+<button onclick="document.getElementById('cartBtn').click()" class="float-cart">🛒 <span id="cartCountFloat">0</span></button>
+<button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="float-top">⬆️</button>
+</div>
+<a href="admin.html" class="fab-admin-seul">🔐 Admin</a>
+<footer class="footer">
+<div class="footer-grid">
+<div><h3>🎨 BOUTIQUE ART</h3><p>Objets d'art africain authentique, sculptés à la main au Cameroun.</p><p>🇧🇪 Bruxelles, Belgique<br>🇨🇲 Yaoundé, Cameroun</p></div>
+<div><h4>📞 Nous contacter</h4><p>📱 WhatsApp 1 : +237 697 91 91 16<br>📱 WhatsApp 2 : +237 657 48 09 67<br>📧 boutiqueart@gmail.com</p><p>🕐 Lun - Sam : 9h - 20h</p></div>
+<div><h4>🚚 Livraison</h4><p>🇧🇪 Belgique : 5-8 €<br>🇫🇷 France / 🇳🇱 Pays-Bas : 12 €<br>🇪🇺 Autre Europe : 15-20 €<br>🇨🇲 Cameroun : 3-7 €</p></div>
+<div><h4>💳 Paiement</h4><p>💙 PayPal<br>💳 Carte / Stripe<br>💳 Bancontact<br>📱 MTN MoMo / Orange Money<br>🏦 Virement BE</p></div>
+</div>
+<div class="footer-reseaux">
+<h4>📱 Suivez-nous sur TikTok, Instagram, Facebook...</h4>
+<div id="reseauxFooter"></div>
+<p style="font-size:12px;color:#aaa;margin-top:8px">Suivez-nous pour voir les nouveaux objets, les vidéos de l'atelier à Yaoundé et les livraisons à Bruxelles.</p>
+</div>
+<div class="footer-bottom">© 2026 Boutique Art - Tous droits réservés • Bruxelles & Yaoundé</div>
+</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
