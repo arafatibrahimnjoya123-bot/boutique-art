@@ -1,4 +1,4 @@
-console.log("script.js PRO - Version complete avec livraison, suivi, notifications");
+console.log("script.js PRO - Version complete avec livraison, suivi, notifications - FIX COMMANDES");
 let LIEN_PAYPAL="https://paypal.me/boutiqueart", LIEN_STRIPE="https://buy.stripe.com/test_123456", LIEN_BANCONTACT="https://buy.stripe.com/test_123456", IBAN_BE="BE00 0000 0000 0000", NUM_MOMO="697919116", NUM_ORANGE="697919116", EMAIL_COMMANDE="boutiqueart@gmail.com";
 let RESEAUX={}; let GERANTS=[];
 let PRIX_LIV = { bruxellesRetrait:0, bruxelles:5, belgique:8, france:12, franceExpress:18, paysbas:12, luxembourg:10, europeStd:15, europeExp:20, yaoundeRetrait:0, yaounde:3, cameroun:7 };
@@ -6,7 +6,7 @@ const firebaseConfig={apiKey:"AIzaSyAbZDuxOEFvYuY5_bPG3CMRm2TWlgsreLY",authDomai
 if(!firebase.apps.length){firebase.initializeApp(firebaseConfig);}
 const db=firebase.firestore();
 let allProduits=[],panier=[],currentCat="all",searchText="",fraisLivraison=0,produitModalIndex=0,modalQte=1;
-function showToast(msg){ let t=document.getElementById('toast'); if(!t) return; t.textContent=msg; t.className="toast show"; setTimeout(()=>{ t.className="toast"; },2500); }
+function showToast(msg){ let t=document.getElementById('toast'); if(!t) return; t.textContent=msg; t.className="toast show"; setTimeout(()=>{ t.className="toast"; },3000); }
 function updateCartCount(){ let c=document.getElementById('cartCount'); if(c) c.textContent=panier.length; let cf=document.getElementById('cartCountFloat'); if(cf) cf.textContent=panier.length; }
 if(document.getElementById('produits')){loadProduits();chargerConfigBoutique();chargerReseauxBoutique();chargerGerantsBoutique();chargerCategoriesBoutique();chargerPrixLivraison();}
 if(document.getElementById('zone')){changerZone();}
@@ -129,7 +129,7 @@ async function suivreCommande(){
       let matchNum = num && (c.numero||"").toUpperCase() === num;
       if( (tel && !num && matchTel) || (num && matchNum) || (tel && num && matchTel && matchNum) ) trouvees.push(c);
     });
-    if(trouvees.length===0){ box.innerHTML = `<p style="color:red">❌ Aucune commande trouvée. Vérifie ton numéro.</p>`; return; }
+    if(trouvees.length===0){ box.innerHTML = `<p style="color:red">❌ Aucune commande trouvée. Vérifie ton numéro. Essaie juste avec ton WhatsApp sans +.</p>`; return; }
     let h = "";
     trouvees.forEach(c=>{
       let etape = c.statut==="Nouvelle" ? "🆕 Reçue - On prépare ta commande" : c.statut==="Payée" ? "💳 Payée - On prépare l'envoi" : c.statut==="En livraison" ? "🚚 En livraison - Le gérant arrive" : c.statut==="Livrée" ? "✅ Livrée - Merci !" : "❌ Annulée";
@@ -143,26 +143,37 @@ async function suivreCommande(){
       </div>`;
     });
     box.innerHTML = h;
-  }catch(e){ box.innerHTML = "❌ Erreur, réessaie"; }
+  }catch(e){ box.innerHTML = "❌ Erreur : "+e.message+" - Vérifie tes Règles Firebase"; }
 }
-function commander(numeroChoisi){
+async function commander(numeroChoisi){
   if(panier.length===0){ showToast("⚠️ Ton panier est vide"); return; }
   let c = getCommandeText();
   if(!c.nom||!c.tel){ showToast("⚠️ Mets ton nom et ton WhatsApp"); return; }
   let numero = genererNumeroCommande();
-  let nomGérant = c.zone==="cameroun" ? "Gérant Yaoundé" : "Gérant Bruxelles";
-  db.collection("commandes").add({ numero, nom:c.nom, tel:c.tel, adresse:c.adresse, zone:c.zone, gerant:nomGérant, livraison:c.livraisonText, paiement:c.paiement, total:c.totalFinal, numeroCommande:numeroChoisi, produits:panier.map(p=>({nom:p.nom,prix:prixEnEuro(p.prix)})), date:new Date().toISOString(), statut:"Nouvelle" });
+  let nomGerant = c.zone==="cameroun" ? "Gérant Yaoundé" : "Gérant Bruxelles";
+  let dataCommande = { numero, nom:c.nom, tel:c.tel, adresse:c.adresse, zone:c.zone, gerant:nomGerant, livraison:c.livraisonText, paiement:c.paiement, total:c.totalFinal, numeroCommande:numeroChoisi, produits:panier.map(p=>({nom:p.nom,prix:prixEnEuro(p.prix)})), date:new Date().toISOString(), statut:"Nouvelle" };
+  try{
+    await db.collection("commandes").add(dataCommande);
+    console.log("Commande enregistrée", numero);
+    showToast(`✅ Commande ${numero} enregistrée dans la base !`);
+  }catch(e){
+    console.error("Erreur commande", e);
+    alert("❌ Erreur enregistrement commande : "+e.message+" - Va dans Firebase > Firestore > Règles > Mets allow read, write: if true");
+    return;
+  }
   let texteAvecNumero = c.texte + `\nN° Commande: ${numero}\nSuivi: Mets ton WhatsApp sur la boutique > Suivre ma commande`;
   window.open("https://wa.me/"+numeroChoisi+"?text="+encodeURIComponent(texteAvecNumero),"_blank");
   showToast(`✅ Commande ${numero} envoyée - Garde ce numéro pour suivre`);
   panier = []; updateCartCount(); fermerPanier();
 }
-function commanderParEmail(){
+async function commanderParEmail(){
   if(panier.length===0){ showToast("⚠️ Ton panier est vide"); return; }
   let c = getCommandeText();
   if(!c.nom||!c.tel){ showToast("⚠️ Mets ton nom et ton WhatsApp"); return; }
   let numero = genererNumeroCommande();
-  db.collection("commandes").add({ numero, nom:c.nom, tel:c.tel, adresse:c.adresse, zone:c.zone, gerant:c.zone==="cameroun"?"Gérant Yaoundé":"Gérant Bruxelles", livraison:c.livraisonText, paiement:c.paiement, total:c.totalFinal, canal:"Email", produits:panier.map(p=>({nom:p.nom,prix:prixEnEuro(p.prix)})), date:new Date().toISOString(), statut:"Nouvelle" });
+  try{
+    await db.collection("commandes").add({ numero, nom:c.nom, tel:c.tel, adresse:c.adresse, zone:c.zone, gerant:c.zone==="cameroun"?"Gérant Yaoundé":"Gérant Bruxelles", livraison:c.livraisonText, paiement:c.paiement, total:c.totalFinal, canal:"Email", produits:panier.map(p=>({nom:p.nom,prix:prixEnEuro(p.prix)})), date:new Date().toISOString(), statut:"Nouvelle" });
+  }catch(e){ alert("❌ Erreur : "+e.message); return; }
   let sujet = encodeURIComponent(`Nouvelle Commande ${numero} - ${c.nom} - ${c.totalFinal} €`);
   window.location.href = `mailto:${EMAIL_COMMANDE}?subject=${sujet}&body=${encodeURIComponent(c.texte + `\nN° Commande: ${numero}`)}`;
   showToast(`📧 Commande ${numero} - Ton Email s'ouvre...`);

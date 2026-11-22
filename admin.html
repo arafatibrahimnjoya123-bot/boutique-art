@@ -21,9 +21,7 @@
 <button class="tab" onclick="showTab('tabGerants',this)">👥 Gérants</button>
 <button class="tab" onclick="showTab('tabUtilisateurs',this)">👤 Utilisateurs</button>
 <button class="tab" onclick="showTab('tabNotif',this)">🔔 Notifications</button>
-<button class="tab" onclick="showTab('tabModeEmploi',this)" style="background:#fff8dc">📖 Mode d'emploi</button>
 </div>
-
 <div id="tabProduits" class="tab-content">
 <h3 class="section-title">✨ + Ajouter un objet d'art</h3>
 <label class="label">Nom</label><input id="newNom" placeholder="Ex: Masque Bamoun Royal">
@@ -35,9 +33,10 @@
 <button type="button" onclick="ajouterObjet()" class="btn-publier">🚀 PUBLIER L'OBJET</button><p id="adminMsg"></p>
 <h3 class="section-title">🎨 Mes Objets d'Art</h3><div id="listeProduits"></div>
 </div>
-
 <div id="tabCommandes" class="tab-content" style="display:none">
 <h3>📦 Commandes reçues - Gère le statut ici</h3>
+<div style="background:#e8f5e9;padding:10px;border-radius:10px;text-align:center;font-weight:bold" id="totalCommandesBox">⏳ Chargement des commandes...</div>
+<p style="font-size:12px;color:#888;text-align:center">Si tu vois 0 alors que tu as commandé, c'est que tes Règles Firestore bloquent. Va dans Firebase > Règles > Publier allow read, write: if true</p>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">
 <button onclick="filtrerCommandes('Toutes')" style="background:#1a3a2a;color:white;border:none;padding:8px 12px;border-radius:20px">Toutes</button>
 <button onclick="filtrerCommandes('Nouvelle')" style="background:#ffc107;border:none;padding:8px 12px;border-radius:20px">🆕 Nouvelle</button>
@@ -47,15 +46,15 @@
 <button onclick="filtrerCommandes('Annulée')" style="background:#ff4444;color:white;border:none;padding:8px 12px;border-radius:20px">❌ Annulée</button>
 </div>
 <label class="label">🔍 Chercher une commande (nom, tel, numéro)</label><input id="rechercheCommande" placeholder="Ex: Jean, 657480967, CMD-48291" oninput="chargerCommandes()">
-<button type="button" onclick="chargerCommandes()" style="background:#007bff;color:white;border:none;padding:10px 15px;border-radius:10px">🔄 Actualiser</button>
+<button type="button" onclick="chargerCommandes()" style="background:#007bff;color:white;border:none;padding:10px 15px;border-radius:10px">🔄 Actualiser les commandes</button>
+<button type="button" onclick="creerCommandeTest()" style="background:#ff7900;color:white;border:none;padding:10px 15px;border-radius:10px;margin-left:5px">🧪 Créer une commande test</button>
 <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin:10px 0"><input type="checkbox" id="sonNotif" checked style="width:auto"> 🔊 Son + Notification quand nouvelle commande</label>
 <div id="listeCommandes"></div>
 </div>
-
 <div id="tabPaiement" class="tab-content" style="display:none"><h3 style="color:#1a3a2a">💳 Modifier les liens de paiement</h3><label class="label">Lien PayPal</label><input id="cfgPaypal" placeholder="https://paypal.me/boutiqueart"><label class="label">Lien Stripe / Carte</label><input id="cfgStripe" placeholder="https://buy.stripe.com/..."><label class="label">Lien Bancontact</label><input id="cfgBancontact" placeholder="https://buy.stripe.com/..."><label class="label">IBAN Belgique</label><input id="cfgIban" placeholder="BE00 0000 0000 0000"><label class="label">Numéro MTN MoMo</label><input id="cfgMomo" placeholder="697919116"><label class="label">Numéro Orange Money</label><input id="cfgOrange" placeholder="697919116"><label class="label">Email pour commandes par Email</label><input id="cfgEmail" placeholder="boutiqueart@gmail.com"><button type="button" onclick="sauvegarderConfig()" class="btn-publier" style="background:#1a3a2a">💾 Enregistrer les liens de paiement</button><p id="msgConfig" style="text-align:center;font-weight:bold;color:green"></p></div>
-
 <div id="tabLivraison" class="tab-content" style="display:none">
 <h3 style="color:#1a3a2a">🚚 Prix de Livraison - Modifie ici, pas dans le code</h3>
+<p style="font-size:12px;color:#888">Change les prix, clique sur Enregistrer, et ça change tout seul dans le panier du client.</p>
 <h4>🇧🇪 Belgique</h4><label class="label">Retrait à Bruxelles (€)</label><input id="livBruxellesRetrait" type="number" placeholder="0"><label class="label">Livraison Bruxelles (€)</label><input id="livBruxelles" type="number" placeholder="5"><label class="label">Livraison Belgique (€)</label><input id="livBelgique" type="number" placeholder="8">
 <h4>🇫🇷 France</h4><label class="label">Livraison France (€)</label><input id="livFrance" type="number" placeholder="12"><label class="label">Express France (€)</label><input id="livFranceExpress" type="number" placeholder="18">
 <h4>🇳🇱 Pays-Bas</h4><label class="label">Livraison Pays-Bas (€)</label><input id="livPaysBas" type="number" placeholder="12">
@@ -64,17 +63,13 @@
 <h4>🇨🇲 Cameroun</h4><label class="label">Retrait à Yaoundé (€)</label><input id="livYaoundeRetrait" type="number" placeholder="0"><label class="label">Livraison Yaoundé (€)</label><input id="livYaounde" type="number" placeholder="3"><label class="label">Douala / Cameroun (€)</label><input id="livCameroun" type="number" placeholder="7">
 <button type="button" onclick="sauvegarderLivraison()" class="btn-publier" style="background:#1a3a2a">💾 Enregistrer les prix de livraison</button><p id="msgLivraison" style="text-align:center;font-weight:bold;color:green"></p>
 </div>
-
 <div id="tabReseaux" class="tab-content" style="display:none"><h3 style="color:#E1306C">📱 Réseaux Sociaux - S'affichent en bas de page</h3><label class="label">📸 Instagram</label><input id="cfgInstagram" placeholder="https://instagram.com/boutiqueart"><label class="label">🎵 TikTok</label><input id="cfgTiktok" placeholder="https://tiktok.com/@boutiqueart"><label class="label">📘 Facebook</label><input id="cfgFacebook" placeholder="https://facebook.com/boutiqueart"><label class="label">▶️ YouTube</label><input id="cfgYoutube" placeholder="https://youtube.com/@boutiqueart"><label class="label">💬 WhatsApp</label><input id="cfgWhatsapp" placeholder="https://wa.me/237697919116"><button type="button" onclick="sauvegarderReseaux()" class="btn-publier" style="background:#E1306C">💾 Enregistrer les réseaux</button><p id="msgReseaux" style="text-align:center;font-weight:bold;color:green"></p></div>
-
 <div id="tabCategories" class="tab-content" style="display:none"><h3>🗂️ Catégories - Ajout / Suppression</h3><label class="label">Nom de la nouvelle catégorie</label><input id="newCategorieNom" placeholder="Ex: Pagnes, Statuettes..."><label class="label">Emoji</label><input id="newCategorieEmoji" placeholder="Ex: 🧵"><button type="button" onclick="ajouterCategorie()" class="btn-publier" style="background:#1a3a2a">➕ Ajouter la catégorie</button><div id="listeCategories" style="margin-top:12px"></div></div>
-
 <div id="tabGerants" class="tab-content" style="display:none"><h3 style="color:#1a7a3a">👥 Gérants + Position Europe</h3><p style="font-size:12px;color:#888">Seule la position du Gérant en Europe s'affiche à l'accueil.</p><label class="label">Nom du gérant</label><input id="gerantNom" placeholder="Ex: Gérant Bruxelles"><label class="label">Zone / Pays</label><select id="gerantZone" class="select-cat"><option value="Bruxelles - Europe">🇧🇪 Bruxelles - Europe</option><option value="Yaoundé - Cameroun">🇨🇲 Yaoundé - Cameroun</option><option value="France">🇫🇷 France</option><option value="Pays-Bas">🇳🇱 Pays-Bas</option><option value="Autre Europe">🇪🇺 Autre Europe</option></select><label class="label">Numéro WhatsApp (sans +)</label><input id="gerantWhatsapp" placeholder="Ex: 237657480967"><label class="label">Email</label><input id="gerantEmail" placeholder="Ex: gerant@gmail.com"><label class="label">🗺️ Position / Itinéraire en Europe (s'affiche à l'accueil)</label><input id="gerantItineraire" placeholder="Ex: Anderlecht → Bruxelles Centre → Livraison"><input type="hidden" id="gerantEditId" value=""><button type="button" onclick="ajouterGerant()" class="btn-publier" style="background:#1a7a3a">➕ Ajouter / Modifier Gérant</button><div id="listeGerants" style="margin-top:12px"></div></div>
-
-<div id="tabUtilisateurs" class="tab-content" style="display:none"><h3 style="color:#6a4c00">👤 Utilisateurs pré-enregistrés</h3><label class="label">Nom complet</label><input id="userNom" placeholder="Ex: Jean Dupont"><label class="label">Email</label><input id="userEmail" placeholder="Ex: jean@gmail.com"><label class="label">Rôle</label><select id="userRole" class="select-cat"><option value="Gérant Bruxelles">🇧🇪 Gérant Bruxelles</option><option value="Gérant Yaoundé">🇨🇲 Gérant Yaoundé</option><option value="Admin">🔐 Admin Principal</option><option value="Vendeur">🛍️ Vendeur</option></select><label class="label">Numéro WhatsApp</label><input id="userWhatsapp" placeholder="Ex: 237657480967"><input type="hidden" id="userEditId" value=""><button type="button" onclick="ajouterUtilisateur()" class="btn-publier" style="background:#c9a227">➕ Ajouter / Modifier Utilisateur</button><div id="listeUtilisateurs" style="margin-top:12px"></div></div>
-
+<div id="tabUtilisateurs" class="tab-content" style="display:none"><h3 style="color:#6a4c00">👤 Utilisateurs pré-enregistrés</h3><p style="font-size:12px;color:#888">Enregistrés dans la base (collection <b>utilisateurs</b>).</p><label class="label">Nom complet</label><input id="userNom" placeholder="Ex: Jean Dupont"><label class="label">Email (pour connexion)</label><input id="userEmail" placeholder="Ex: jean@gmail.com"><label class="label">Rôle</label><select id="userRole" class="select-cat"><option value="Gérant Bruxelles">🇧🇪 Gérant Bruxelles</option><option value="Gérant Yaoundé">🇨🇲 Gérant Yaoundé</option><option value="Admin">🔐 Admin Principal</option><option value="Vendeur">🛍️ Vendeur</option></select><label class="label">Numéro WhatsApp</label><input id="userWhatsapp" placeholder="Ex: 237657480967"><input type="hidden" id="userEditId" value=""><button type="button" onclick="ajouterUtilisateur()" class="btn-publier" style="background:#c9a227">➕ Ajouter / Modifier Utilisateur</button><div id="listeUtilisateurs" style="margin-top:12px"></div></div>
 <div id="tabNotif" class="tab-content" style="display:none">
 <h3 style="color:#ff7900">🔔 Notifications - Formulaire</h3>
+<p style="font-size:13px;color:#666">Configure comment tu veux être prévenu quand une commande arrive.</p>
 <label class="label">📱 WhatsApp pour recevoir l'alerte (sans +)</label><input id="notifWhatsapp" placeholder="Ex: 237657480967">
 <label class="label">📧 Email pour recevoir l'alerte</label><input id="notifEmail" placeholder="Ex: boutiqueart@gmail.com">
 <label class="label">🔔 Activer les notifications ?</label><select id="notifActive" class="select-cat"><option value="oui">✅ Oui - M'alerter à chaque commande</option><option value="non">❌ Non - Pas d'alerte</option></select>
@@ -84,88 +79,6 @@
 <button type="button" onclick="testerNotif()" style="width:100%;background:white;border:1px solid #ff7900;padding:12px;border-radius:12px;margin-top:8px;font-weight:bold">🔔 Tester la notification maintenant</button>
 <div id="historiqueNotif" style="margin-top:15px"></div>
 </div>
-
-<div id="tabModeEmploi" class="tab-content" style="display:none">
-<h2 style="color:#1a3a2a;text-align:center">📖 MODE D'EMPLOI - Boutique Art</h2>
-<p style="text-align:center;color:#666;font-size:13px">Lis ça 1 fois, après tu sais tout faire. Ne touche jamais au code.</p>
-
-<div style="background:#fff8dc;padding:14px;border-radius:12px;margin:10px 0">
-<h3>🧠 C'est quoi Gérant et Zone ?</h3>
-<p><b>Gérant = Qui livre.</b><br>• Gérant Bruxelles = livre les clients en Europe<br>• Gérant Yaoundé = livre les clients au Cameroun</p>
-<p><b>Zone = Où habite le client.</b><br>• Si client en Belgique, France... → Gérant Bruxelles<br>• Si client au Cameroun → Gérant Yaoundé</p>
-<p><b>Exemple :</b> Jean habite à Bruxelles, il commande → C'est toi (Bruxelles) qui le livres. Marie habite à Yaoundé → C'est le gérant de Yaoundé qui la livre.</p>
-</div>
-
-<div style="background:white;border:1px solid #eee;padding:14px;border-radius:12px;margin:10px 0">
-<h3>✅ ÉTAPE 1 - Créer les Gérants</h3>
-<p>Va dans <b>👥 Gérants</b></p>
-<p><b>Gérant 1 :</b><br>Nom : Gérant Bruxelles<br>Zone : Bruxelles - Europe<br>WhatsApp : 237657480967<br>Itinéraire : Anderlecht → Bruxelles Centre → Livraison<br>→ Clique <b>Ajouter</b></p>
-<p><b>Gérant 2 :</b><br>Nom : Gérant Yaoundé<br>Zone : Yaoundé - Cameroun<br>WhatsApp : 237697919116<br>→ Clique <b>Ajouter</b></p>
-<p><b>Vérifie :</b> Sur l'accueil, tu dois voir "Gérant Bruxelles - Bruxelles, Belgique"</p>
-</div>
-
-<div style="background:white;border:1px solid #eee;padding:14px;border-radius:12px;margin:10px 0">
-<h3>🎨 ÉTAPE 2 - Ajouter un objet</h3>
-<p>Va dans <b>🎨 Produits</b></p>
-<p>1. Mets le <b>Nom</b> : Ex: Masque Bamoun Royal<br>2. Mets le <b>Prix en €</b> : Ex: 25<br>3. Choisis la <b>Catégorie</b><br>4. Choisis le <b>Stock</b> : Bruxelles ou Yaoundé<br>5. Mets une <b>Description</b><br>6. Mets une <b>Photo</b> : Clique sur "Choisir une photo" ou colle un lien<br>7. Clique <b>🚀 PUBLIER</b></p>
-<p>Pour supprimer un objet : Clique sur <b>🗑️</b> à côté de l'objet.</p>
-</div>
-
-<div style="background:white;border:1px solid #eee;padding:14px;border-radius:12px;margin:10px 0">
-<h3>🚚 ÉTAPE 3 - Prix de livraison</h3>
-<p>Va dans <b>🚚 Livraison</b></p>
-<p>Change les prix, exemple :<br>Bruxelles 5 €, Belgique 8 €, France 12 €, Yaoundé 3 €, Cameroun 7 €</p>
-<p>→ Clique <b>💾 Enregistrer</b></p>
-<p><b>Important :</b> Ça change tout seul dans le panier du client. Ne touche pas au code.</p>
-</div>
-
-<div style="background:white;border:1px solid #eee;padding:14px;border-radius:12px;margin:10px 0">
-<h3>💳 ÉTAPE 4 - Paiement</h3>
-<p>Va dans <b>💳 Paiement</b></p>
-<p>• Lien PayPal : ton lien paypal.me<br>• Lien Stripe : ton lien Stripe<br>• Lien Bancontact : ton lien Stripe Bancontact<br>• IBAN : ton IBAN Belgique<br>• MoMo : 697919116<br>• Orange Money : 697919116<br>• Email : boutiqueart@gmail.com</p>
-<p>→ Clique <b>💾 Enregistrer</b></p>
-<p>Si tu ne mets pas les liens, le bouton Payer ne va nulle part, c'est normal.</p>
-</div>
-
-<div style="background:white;border:1px solid #eee;padding:14px;border-radius:12px;margin:10px 0">
-<h3>📱 ÉTAPE 5 - Réseaux sociaux</h3>
-<p>Va dans <b>📱 Réseaux</b>, mets tes liens Instagram, TikTok, Facebook, YouTube → <b>Enregistrer</b>.<br>Ils s'affichent en bas de la boutique, dans "Suivez-nous".</p>
-</div>
-
-<div style="background:white;border:1px solid #eee;padding:14px;border-radius:12px;margin:10px 0">
-<h3>🔔 ÉTAPE 6 - Notifications</h3>
-<p>Va dans <b>🔔 Notifications</b></p>
-<p>WhatsApp : 237657480967<br>Email : boutiqueart@gmail.com<br>Activer : Oui<br>Son : Oui<br>→ <b>Enregistrer</b> puis <b>Tester</b></p>
-<p><b>Important :</b> Laisse l'onglet Admin ouvert pour recevoir la notif quand une commande arrive. Si tu fermes l'onglet, tu ne reçois rien.</p>
-</div>
-
-<div style="background:#e8f5ff;padding:14px;border-radius:12px;margin:10px 0">
-<h3>📦 ÉTAPE 7 - Gérer une commande (tous les jours)</h3>
-<p>1. Une commande arrive → Tu entends un <b>bip</b> + Badge rouge sur <b>📦 Commandes</b><br>2. Va dans <b>📦 Commandes</b><br>3. Tu vois : Nom, Total, N° CMD-xxxxx, Statut<br>4. Change le statut :<br>🆕 Nouvelle → 💳 Payée → 🚚 En livraison → ✅ Livrée<br>5. Clique <b>💬 Prévenir client</b> pour envoyer un message WhatsApp au client<br>6. Tu peux mettre une <b>Note interne</b> : Ex: "Payé, envoi demain"<br>7. Pour supprimer : Clique <b>🗑️ Supprimer</b></p>
-<p><b>Pour retrouver une commande :</b> Utilise la barre de recherche : nom, téléphone, ou N° CMD-xxxxx. Ou clique sur les filtres : Nouvelle, Payée, En livraison, Livrée.</p>
-</div>
-
-<div style="background:#e8f5ff;padding:14px;border-radius:12px;margin:10px 0">
-<h3>🔍 Comment le client suit sa commande ?</h3>
-<p>1. Le client commande, il reçoit un numéro : <b>CMD-48291</b><br>2. Il descend sur la boutique → <b>🔍 Suivre ma commande</b><br>3. Il met son WhatsApp → Clique <b>Voir</b><br>4. Il voit : 🟢🟢⚪⚪ Payée, ou 🟢🟢🟢⚪ En livraison, ou 🟢🟢🟢🟢 Livrée</p>
-<p>Tu n'as rien à faire, c'est automatique quand tu changes le statut.</p>
-</div>
-
-<div style="background:#fff0f0;padding:14px;border-radius:12px;margin:10px 0">
-<h3>❌ Problèmes fréquents</h3>
-<p><b>Je ne vois pas la commande :</b> Tu n'as pas cliqué sur Commander, ou tu n'es pas connecté au bon compte. Actualise la page.<br><br>
-<b>Prix livraison à 0 € :</b> Tu n'as pas cliqué sur Enregistrer dans 🚚 Livraison.<br><br>
-<b>Bouton Payer ne marche pas :</b> Tu n'as pas mis tes liens PayPal / Stripe dans 💳 Paiement.<br><br>
-<b>Notif ne sonne pas :</b> Tu as fermé l'onglet Admin. Laisse-le ouvert.<br><br>
-<b>Photo ne s'affiche pas :</b> Le lien est cassé, ou la photo est trop lourde. Prends une photo plus petite ou un lien https://</p>
-</div>
-
-<div style="background:#1a3a2a;color:white;padding:14px;border-radius:12px;text-align:center">
-<h3 style="color:#f5d76e">🗂️ À retenir</h3>
-<p>Produits = Ajouter des objets<br>Commandes = Gérer les ventes<br>Paiement = Tes liens pour payer<br>Livraison = Tes prix<br>Réseaux = Tes TikTok / Insta<br>Gérants = Qui livre où<br>Notifications = Être prévenu<br><br><b>Ne touche jamais au code, tout se fait ici dans l'Admin.</b></p>
-</div>
-</div>
-
 <button class="btn-noir" type="button" onclick="seDeconnecter()">Déconnexion</button>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -179,7 +92,7 @@ let photoBase64 = ""; let currentUserEmail = ""; let filtreCommande = "Toutes"; 
 function showTab(id,btn){ document.querySelectorAll('.tab-content').forEach(d=>d.style.display='none'); document.getElementById(id).style.display='block'; document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); if(id==='tabCommandes') chargerCommandes(); if(id==='tabCategories') chargerCategories(); if(id==='tabGerants') chargerGerants(); if(id==='tabUtilisateurs') chargerUtilisateurs(); if(id==='tabLivraison') chargerLivraison(); if(id==='tabNotif') chargerNotif(); }
 function showToastAdmin(msg){ const t=document.createElement('div'); t.textContent=msg; t.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a3a2a;color:white;padding:12px 20px;border-radius:30px;z-index:999;font-weight:bold"; document.body.appendChild(t); setTimeout(()=>t.remove(),2500); }
 async function seConnecter(){ const email=document.getElementById('email').value.trim(); const password=document.getElementById('password').value; const msg=document.getElementById('msg'); if(!email||!password){msg.textContent="⚠️ Remplis email + mot de passe";return;} msg.textContent="⏳ Connexion..."; try{await auth.signInWithEmailAndPassword(email,password); msg.textContent="";}catch(e){msg.textContent="❌ "+e.code;} }
-auth.onAuthStateChanged((user)=>{ if(user){ currentUserEmail=user.email; document.getElementById('loginCard').style.display='none'; document.getElementById('adminPanel').style.display='block'; document.getElementById('adminEmail').textContent=user.email; chargerProduits(); chargerConfig(); chargerReseaux(); chargerCategories(); chargerGerants(); chargerUtilisateurs(); chargerLivraison(); chargerNotif(); ecouterNouvellesCommandes(); } else { document.getElementById('loginCard').style.display='block'; document.getElementById('adminPanel').style.display='none'; } });
+auth.onAuthStateChanged((user)=>{ if(user){ currentUserEmail=user.email; document.getElementById('loginCard').style.display='none'; document.getElementById('adminPanel').style.display='block'; document.getElementById('adminEmail').textContent=user.email; chargerProduits(); chargerConfig(); chargerReseaux(); chargerCategories(); chargerGerants(); chargerUtilisateurs(); chargerLivraison(); chargerNotif(); chargerCommandes(); ecouterNouvellesCommandes(); } else { document.getElementById('loginCard').style.display='block'; document.getElementById('adminPanel').style.display='none'; } });
 function seDeconnecter(){ auth.signOut(); }
 document.getElementById('newPhoto').onchange = function(e){ const file=e.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=function(ev){ const img=new Image(); img.onload=function(){ const canvas=document.createElement('canvas'); let w=img.width,h=img.height; if(w>600){h=h*600/w;w=600;} canvas.width=w;canvas.height=h; canvas.getContext('2d').drawImage(img,0,0,w,h); photoBase64=canvas.toDataURL('image/jpeg',0.5); const prev=document.getElementById('previewPhoto'); prev.src=photoBase64; prev.style.display='block'; document.getElementById('uploadStatus').textContent="Photo prête ✅"; }; img.src=ev.target.result; }; reader.readAsDataURL(file); };
 document.getElementById('newImgUrl').oninput = function(){ const url=this.value.trim(); if(url.length>10){ const prev=document.getElementById('previewPhoto'); prev.src=url; prev.style.display='block'; photoBase64=""; } };
@@ -189,36 +102,51 @@ async function supprimer(id){ if(confirm("Supprimer cet objet ?")){ await db.col
 function filtrerCommandes(f){ filtreCommande=f; chargerCommandes(); }
 function statutColor(s){ if(s==="Nouvelle") return "#ffc107"; if(s==="Payée") return "#007bff"; if(s==="En livraison") return "#ff7900"; if(s==="Livrée") return "#1a7a3a"; if(s==="Annulée") return "#ff4444"; return "#ddd"; }
 function statutEmoji(s){ if(s==="Nouvelle") return "🆕"; if(s==="Payée") return "💳"; if(s==="En livraison") return "🚚"; if(s==="Livrée") return "✅"; if(s==="Annulée") return "❌"; return "📦"; }
+async function creerCommandeTest(){
+  let numero = "CMD-" + Math.floor(10000 + Math.random()*90000);
+  try{
+    await db.collection("commandes").add({ numero, nom:"TEST - Jean", tel:"237657480967", adresse:"Bruxelles Test", zone:"europe-belgique", gerant:"Gérant Bruxelles", livraison:"Livraison Bruxelles - 5 €", paiement:"PayPal", total:30, produits:[{nom:"Masque Test", prix:25}], date:new Date().toISOString(), statut:"Nouvelle" });
+    showToastAdmin("✅ Commande TEST créée : "+numero);
+    filtreCommande="Toutes"; chargerCommandes();
+  }catch(e){ alert("Erreur création test : "+e.message); }
+}
 async function chargerCommandes(){
-  const snap=await db.collection("commandes").get();
-  let commandes=[]; snap.forEach(d=>commandes.push({id:d.id,...d.data()}));
-  commandes.sort((a,b)=> (b.date||"").localeCompare(a.date||""));
-  let recherche=(document.getElementById('rechercheCommande')?.value||"").toLowerCase();
-  let h=""; let countNouvelle=0;
-  commandes.forEach(c=>{
-    if(c.statut==="Nouvelle") countNouvelle++;
-    if(filtreCommande!=="Toutes" && c.statut!==filtreCommande) return;
-    if(recherche && !( (c.nom||"").toLowerCase().includes(recherche) || (c.tel||"").includes(recherche) || (c.numero||"").toLowerCase().includes(recherche) )) return;
-    let couleur=statutColor(c.statut||"Nouvelle");
-    h+=`<div style="background:white;padding:12px;border-radius:12px;margin:8px 0;text-align:left;border-left:5px solid ${couleur}">
-    <div style="display:flex;justify-content:space-between"><b>${statutEmoji(c.statut)} ${c.nom} - ${c.total} €</b><span style="background:${couleur};color:white;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:bold">${c.statut||"Nouvelle"}</span></div>
-    <small style="color:#888">N° ${c.numero||"—"} • ${c.date ? new Date(c.date).toLocaleString('fr-FR') : ""}</small><br>
-    🌍 ${c.zone} - ${c.gerant}<br>🚚 ${c.livraison}<br>💳 ${c.paiement}<br>📱 ${c.tel}<br>📍 ${c.adresse}<br>
-    <small>🛒 ${(c.produits||[]).map(p=>p.nom).join(', ')}</small><br>
-    <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">
-    <select onchange="changerStatut('${c.id}',this.value)" style="padding:8px;border-radius:10px;border:1px solid #ddd">
-      <option value="">-- Changer statut --</option><option value="Nouvelle">🆕 Nouvelle</option><option value="Payée">💳 Payée</option><option value="En livraison">🚚 En livraison</option><option value="Livrée">✅ Livrée</option><option value="Annulée">❌ Annulée</option>
-    </select>
-    <button onclick="prevenirClient('${c.id}','${c.tel}','${c.nom}','${c.numero||""}')" style="background:#25D366;color:white;border:none;padding:8px 10px;border-radius:10px">💬 Prévenir client</button>
-    <button onclick="supprimerCommande('${c.id}')" style="background:#ffcccc;border:none;padding:8px 10px;border-radius:10px">🗑️ Supprimer</button>
-    </div>
-    <label style="font-size:12px;color:#666;display:block;margin-top:8px">📝 Note interne (visible que par toi)</label>
-    <input value="${c.noteAdmin||""}" onchange="sauvegarderNote('${c.id}',this.value)" placeholder="Ex: Client a payé, envoi demain..." style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px">
-    </div>`;
-  });
-  document.getElementById('listeCommandes').innerHTML=h||"Aucune commande pour ce filtre";
-  let badge=document.getElementById('badgeCommandes');
-  if(countNouvelle>0){ badge.style.display="inline"; badge.textContent=countNouvelle; document.getElementById('notifBadge').style.display="inline-block"; document.getElementById('notifBadge').textContent=`🔔 ${countNouvelle} nouvelle(s) commande(s)`; } else { badge.style.display="none"; document.getElementById('notifBadge').style.display="none"; }
+  const boxTotal = document.getElementById('totalCommandesBox');
+  try{
+    const snap = await db.collection("commandes").orderBy("date","desc").get().catch(async()=>{ return await db.collection("commandes").get(); });
+    let commandes=[]; snap.forEach(d=>commandes.push({id:d.id,...d.data()}));
+    commandes.sort((a,b)=> (b.date||"").localeCompare(a.date||""));
+    if(boxTotal) boxTotal.textContent = `📦 TOTAL : ${commandes.length} commande(s) dans la base`;
+    let recherche=(document.getElementById('rechercheCommande')?.value||"").toLowerCase();
+    let h=""; let countNouvelle=0;
+    commandes.forEach(c=>{
+      if(c.statut==="Nouvelle") countNouvelle++;
+      if(filtreCommande!=="Toutes" && c.statut!==filtreCommande) return;
+      if(recherche && !( (c.nom||"").toLowerCase().includes(recherche) || (c.tel||"").includes(recherche) || (c.numero||"").toLowerCase().includes(recherche) )) return;
+      let couleur=statutColor(c.statut||"Nouvelle");
+      h+=`<div style="background:white;padding:12px;border-radius:12px;margin:8px 0;text-align:left;border-left:5px solid ${couleur}">
+      <div style="display:flex;justify-content:space-between"><b>${statutEmoji(c.statut)} ${c.nom} - ${c.total} €</b><span style="background:${couleur};color:white;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:bold">${c.statut||"Nouvelle"}</span></div>
+      <small style="color:#888">N° ${c.numero||"—"} • ${c.date ? new Date(c.date).toLocaleString('fr-FR') : ""}</small><br>
+      🌍 ${c.zone} - ${c.gerant}<br>🚚 ${c.livraison}<br>💳 ${c.paiement}<br>📱 ${c.tel}<br>📍 ${c.adresse}<br>
+      <small>🛒 ${(c.produits||[]).map(p=>p.nom).join(', ')}</small><br>
+      <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">
+      <select onchange="changerStatut('${c.id}',this.value)" style="padding:8px;border-radius:10px;border:1px solid #ddd">
+        <option value="">-- Changer statut --</option><option value="Nouvelle">🆕 Nouvelle</option><option value="Payée">💳 Payée</option><option value="En livraison">🚚 En livraison</option><option value="Livrée">✅ Livrée</option><option value="Annulée">❌ Annulée</option>
+      </select>
+      <button onclick="prevenirClient('${c.id}','${c.tel}','${c.nom}','${c.numero||""}')" style="background:#25D366;color:white;border:none;padding:8px 10px;border-radius:10px">💬 Prévenir client</button>
+      <button onclick="supprimerCommande('${c.id}')" style="background:#ffcccc;border:none;padding:8px 10px;border-radius:10px">🗑️ Supprimer</button>
+      </div>
+      <label style="font-size:12px;color:#666;display:block;margin-top:8px">📝 Note interne (visible que par toi)</label>
+      <input value="${c.noteAdmin||""}" onchange="sauvegarderNote('${c.id}',this.value)" placeholder="Ex: Client a payé, envoi demain..." style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px">
+      </div>`;
+    });
+    document.getElementById('listeCommandes').innerHTML=h||"Aucune commande pour ce filtre - Clique sur Toutes";
+    let badge=document.getElementById('badgeCommandes');
+    if(countNouvelle>0){ badge.style.display="inline"; badge.textContent=countNouvelle; document.getElementById('notifBadge').style.display="inline-block"; document.getElementById('notifBadge').textContent=`🔔 ${countNouvelle} nouvelle(s) commande(s)`; } else { badge.style.display="none"; document.getElementById('notifBadge').style.display="none"; }
+  }catch(e){
+    if(boxTotal) boxTotal.textContent = "❌ Erreur : "+e.message+" - Vérifie tes Règles Firebase";
+    document.getElementById('listeCommandes').innerHTML = `<p style="color:red">❌ Impossible de lire les commandes : ${e.message}<br>Va dans Firebase > Firestore > Règles > Mets allow read, write: if true > Publier</p>`;
+  }
 }
 async function changerStatut(id,statut){ if(!statut) return; await db.collection("commandes").doc(id).update({statut}); showToastAdmin(`✅ Statut → ${statut}`); chargerCommandes(); }
 async function supprimerCommande(id){ if(confirm("Supprimer cette commande ?")){ await db.collection("commandes").doc(id).delete(); chargerCommandes(); showToastAdmin("🗑️ Commande supprimée"); } }
@@ -231,8 +159,10 @@ function ecouterNouvellesCommandes(){
       let nouvelle=snap.docs[snap.docs.length-1]?.data();
       declencherNotif(`🆕 Nouvelle commande de ${nouvelle?.nom||""} - ${nouvelle?.total||""} €`);
     }
-    lastCommandeCount=total; chargerCommandes();
-  });
+    lastCommandeCount=total;
+    // Ne pas recharger en boucle si l'onglet commandes n'est pas ouvert, on met juste à jour le total
+    if(document.getElementById('tabCommandes').style.display==='block') chargerCommandes();
+  }, (err)=>{ console.log("Erreur ecoute commandes", err); });
 }
 function declencherNotif(texte){
   showToastAdmin(texte);
